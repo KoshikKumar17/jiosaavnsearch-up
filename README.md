@@ -1,0 +1,200 @@
+# jiosaavnsearch-up
+
+A small, unofficial API for JioSaavn. You give it a search or an id, it asks JioSaavn, tidies up the reply and hands you clean JSON. Song results come with download links in five bitrates (12 to 320 kbps).
+
+**Note: This is a lightweight fork/clone of [jiosaavn-api](https://github.com/sumitkolhe/jiosaavn-api) by [@sumitkolhe](https://github.com/sumitkolhe).**
+
+This version has no framework, no build step and no packages to install. It is plain JavaScript and runs on Node 18 or newer, and on edge hosts like Cloudflare Workers.
+
+It is not made by or connected to JioSaavn. Use it for learning and personal projects, and go easy on it.
+
+## Run it
+
+```bash
+git clone <your repo url> jiosaavnsearch-up
+cd jiosaavnsearch-up
+npm start
+```
+
+Open http://localhost:3000. There is no `npm install` step because there is nothing to install.
+
+To restart automatically while you edit code, use `npm run dev`.
+
+## Endpoints
+
+Everything is a GET request and everything comes back as JSON.
+
+| Endpoint | What it does |
+| --- | --- |
+| `/api/search?query=` | Search songs, albums, artists and playlists at once |
+| `/api/search/songs?query=` | Search songs |
+| `/api/search/albums?query=` | Search albums |
+| `/api/search/artists?query=` | Search artists |
+| `/api/search/playlists?query=` | Search playlists |
+| `/api/songs?ids=` or `?link=` | Songs by id (comma separated) or by JioSaavn link |
+| `/api/songs/:id` | One song by id |
+| `/api/songs/:id/suggestions` | Songs similar to a song |
+| `/api/albums?id=` or `?link=` | An album with its songs |
+| `/api/artists?id=` or `?link=` | An artist with top songs and albums |
+| `/api/artists/:id` | Same as above, by id in the path |
+| `/api/artists/:id/songs` | More songs by an artist |
+| `/api/artists/:id/albums` | More albums by an artist |
+| `/api/playlists?id=` or `?link=` | A playlist with its songs |
+
+Paging and sorting options, where they apply:
+
+- `page` starts at 0, `limit` defaults to 10 (search, playlists, suggestions).
+- Artists take `page`, `songCount`, `albumCount`, `sortBy` (`popularity`, `latest`, `alphabetical`) and `sortOrder` (`asc`, `desc`).
+- Add `?pretty` to any URL to get indented JSON.
+
+A good reply looks like `{ "success": true, "data": ... }`. A bad one looks like `{ "success": false, "message": "..." }` with a matching status code (400 for a missing or wrong parameter, 404 for nothing found, 429 for too many requests).
+
+The full list with every parameter is on the `/docs` page of your running server. The `examples/` folder has a sample response for every endpoint.
+
+### Cloudflare Workers
+
+```bash
+npx wrangler login
+npx wrangler deploy
+```
+
+You can also connect the repo from the Cloudflare dashboard (Workers & Pages, then import a Git repository) and leave the build command empty.
+
+`wrangler.toml` turns on Cloudflare's own rate limiter. If your account does not support it, delete the `[[ratelimits]]` block and the app will use its built in limit instead. Set `BLOCKED_IPS` under Settings, Variables.
+
+### Vercel
+
+Import the repo on vercel.com. Framework preset "Other", no build command, no output directory. Or from the terminal:
+
+```bash
+npx vercel --prod
+```
+
+`vercel.json` sends every URL to `api/index.js` and picks the Mumbai region. If your plan does not allow choosing a region, remove the `regions` line.
+
+### Netlify
+
+Import the repo on netlify.com. Leave the build command empty. `netlify.toml` already points to the functions folder and the `public` folder. From the terminal:
+
+```bash
+npx netlify deploy --prod
+```
+
+### Render
+
+New, Web Service, pick the repo, then:
+
+- Build command: `npm install`
+- Start command: `npm start`
+
+Or use the included `render.yaml` with New, Blueprint. Free instances go to sleep when nobody uses them, so the first request after a break is slow.
+
+### Railway
+
+New Project, Deploy from GitHub repo. Railway finds the Dockerfile and builds it. Then open Settings, Networking and generate a domain.
+
+### Koyeb
+
+Create a Service from GitHub. Choose the Dockerfile builder (or the buildpack, which runs `npm start`). The server listens on whatever `PORT` is set to and defaults to 3000, so make the exposed port match.
+
+### Your own server (VPS)
+
+With Node 18+ installed:
+
+```bash
+git clone <your repo url> jiosaavnsearch-up
+cd jiosaavnsearch-up
+npm install -g pm2
+PORT=3000 pm2 start server.js --name jiosaavnsearch-up
+pm2 save && pm2 startup
+```
+
+Or with Docker:
+
+```bash
+docker compose up -d --build
+```
+
+For a domain with HTTPS, put Caddy or nginx in front. With Caddy it is two lines:
+
+```
+api.example.com {
+  reverse_proxy localhost:3000
+}
+```
+
+Keep port 3000 closed to the outside world and let only the proxy reach it. The rate limit reads the visitor's IP from the `X-Forwarded-For` header that the proxy sets.
+
+### Anything else
+
+Fly.io works with the Dockerfile. Deno Deploy can run `worker.js`, which exports a standard `fetch` handler. If you use another framework, call `handle(request, env)` from `src/app.js`. It takes a normal web `Request` and returns a normal `Response`.
+
+## Settings
+
+All optional, set as environment variables on your host.
+
+| Name | Default | What it does |
+| --- | --- | --- |
+| `PORT` | 3000 | Port for the Node server. Most hosts set it for you. |
+| `RATE_LIMIT` | 20 | Requests per minute per IP on `/api/*`. `0` turns the limit off. |
+| `BLOCKED_IPS` | empty | Comma separated IPs to block. A plain IP blocks that address. A prefix ending in `.` (IPv4) or `:` (IPv6) blocks the whole range, for example `198.51.100.` or `2a01:4f8:212:9d3:` |
+
+On serverless hosts (Vercel, Netlify) the built in rate limit lives in memory, and every instance has its own counter. It stops simple abuse but it is not exact.
+
+## How the code is laid out
+
+```
+server.js              starts a Node server (VPS, Docker, Render, Railway, Koyeb)
+worker.js              entry for Cloudflare Workers
+api/index.js           entry for Vercel
+netlify/functions/     entry for Netlify
+
+src/
+  app.js               the main handler: pages, routing, CORS, errors
+  protect.js           IP block list and rate limit
+  saavn.js             the one place that talks to JioSaavn
+  format.js            turns JioSaavn's replies into our clean JSON
+  des.js               decrypts the audio links (so we need no packages)
+  utils.js             small helpers for reading query parameters
+  routes/              one file per feature: songs, albums, artists, playlists, search
+  pages/               the home page (home.js) and the docs page (docs.html)
+  docs-node.js         loads docs.html from disk on Node-based hosts
+
+examples/              sample responses for every endpoint (just documentation)
+test/                  tests that run without internet
+```
+
+To read how an endpoint works, open its file in `src/routes/`. It is short and goes top to bottom: read the parameters, call JioSaavn, format the answer.
+
+## Adding an endpoint
+
+Add an object to one of the route files (or make a new file and add it to the list in `src/app.js`):
+
+```js
+{
+  path: '/api/songs/:id/lyrics',
+  handler: async ({ params, query }) => {
+    const { data } = await callSaavn('lyrics.getLyrics', { lyrics_id: params.id })
+    return data
+  }
+}
+```
+
+Whatever the handler returns ends up inside `data`. To send an error, `throw new HttpError(404, 'not found')`.
+
+
+## Tests
+
+```bash
+npm test
+```
+
+The tests use a fake JioSaavn, so they run without internet and check every endpoint, the rate limit and the IP block.
+
+## If requests fail on your host
+
+If everything works locally but you get 502 or 504 errors once deployed, JioSaavn may be refusing that host's IP range. Try another region or another platform. Nothing in the code needs to change for that.
+
+## License
+
+MIT, see the LICENSE file.

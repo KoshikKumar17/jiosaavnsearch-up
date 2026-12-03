@@ -1,0 +1,30 @@
+{
+  "success": true,
+  "data": {
+    "total": 1,
+    "start": 1,
+    "results": [
+      {
+        "id": "456863",
+        "name": "Sample Artist",
+        "role": "primary_artists",
+        "image": [
+          {
+            "quality": "50x50",
+            "url": "https://c.saavncdn.com/artists/Sample_Artist_50x50.jpg"
+          },
+          {
+            "quality": "150x150",
+            "url": "https://c.saavncdn.com/artists/Sample_Artist_150x150.jpg"
+          },
+          {
+            "quality": "500x500",
+            "url": "https://c.saavncdn.com/artists/Sample_Artist_500x500.jpg"
+          }
+        ],
+        "type": "artist",
+        "url": "https://www.jiosaavn.com/artist/sample-artist-songs/AbCdEf12345_"
+      }
+    ]
+  }
+}

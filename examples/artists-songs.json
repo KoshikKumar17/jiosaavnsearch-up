@@ -1,0 +1,114 @@
+{
+  "success": true,
+  "data": {
+    "total": 1,
+    "songs": [
+      {
+        "id": "3IoDK8qI",
+        "name": "Sample Song",
+        "type": "song",
+        "year": "2020",
+        "releaseDate": "2020-01-01",
+        "duration": 204,
+        "label": "Sample Records",
+        "explicitContent": false,
+        "playCount": 1234567,
+        "language": "english",
+        "hasLyrics": true,
+        "lyricsId": "3IoDK8qI",
+        "url": "https://www.jiosaavn.com/song/sample-song/3IoDK8qI",
+        "copyright": "(P) 2020 Sample Records",
+        "album": {
+          "id": "1142502",
+          "name": "Sample Album",
+          "url": "https://www.jiosaavn.com/album/sample-album/XyZ98765432_"
+        },
+        "artists": {
+          "primary": [
+            {
+              "id": "456863",
+              "name": "Sample Artist",
+              "role": "primary_artists",
+              "image": [
+                {
+                  "quality": "50x50",
+                  "url": "https://c.saavncdn.com/artists/Sample_Artist_50x50.jpg"
+                },
+                {
+                  "quality": "150x150",
+                  "url": "https://c.saavncdn.com/artists/Sample_Artist_150x150.jpg"
+                },
+                {
+                  "quality": "500x500",
+                  "url": "https://c.saavncdn.com/artists/Sample_Artist_500x500.jpg"
+                }
+              ],
+              "type": "artist",
+              "url": "https://www.jiosaavn.com/artist/sample-artist-songs/AbCdEf12345_"
+            }
+          ],
+          "featured": [],
+          "all": [
+            {
+              "id": "456863",
+              "name": "Sample Artist",
+              "role": "primary_artists",
+              "image": [
+                {
+                  "quality": "50x50",
+                  "url": "https://c.saavncdn.com/artists/Sample_Artist_50x50.jpg"
+                },
+                {
+                  "quality": "150x150",
+                  "url": "https://c.saavncdn.com/artists/Sample_Artist_150x150.jpg"
+                },
+                {
+                  "quality": "500x500",
+                  "url": "https://c.saavncdn.com/artists/Sample_Artist_500x500.jpg"
+                }
+              ],
+              "type": "artist",
+              "url": "https://www.jiosaavn.com/artist/sample-artist-songs/AbCdEf12345_"
+            }
+          ]
+        },
+        "image": [
+          {
+            "quality": "50x50",
+            "url": "https://c.saavncdn.com/111/Sample-Album-English-2020-20200101000000-50x50.jpg"
+          },
+          {
+            "quality": "150x150",
+            "url": "https://c.saavncdn.com/111/Sample-Album-English-2020-20200101000000-150x150.jpg"
+          },
+          {
+            "quality": "500x500",
+            "url": "https://c.saavncdn.com/111/Sample-Album-English-2020-20200101000000-500x500.jpg"
+          }
+        ],
+        "downloadUrl": [
+          {
+            "quality": "12kbps",
+            "url": "https://aac.saavncdn.com/123/sample-song-id_12.mp4"
+          },
+          {
+            "quality": "48kbps",
+            "url": "https://aac.saavncdn.com/123/sample-song-id_48.mp4"
+          },
+          {
+            "quality": "96kbps",
+            "url": "https://aac.saavncdn.com/123/sample-song-id_96.mp4"
+          },
+          {
+            "quality": "160kbps",
+            "url": "https://aac.saavncdn.com/123/sample-song-id_160.mp4"
+          },
+          {
+            "quality": "320kbps",
+            "url": "https://aac.saavncdn.com/123/sample-song-id_320.mp4"
+          }
+        ]
+      }
+    ]
+  }
+}

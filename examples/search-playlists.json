@@ -1,0 +1,32 @@
+{
+  "success": true,
+  "data": {
+    "total": 1,
+    "start": 1,
+    "results": [
+      {
+        "id": "82914609",
+        "name": "Sample Playlist",
+        "type": "playlist",
+        "image": [
+          {
+            "quality": "50x50",
+            "url": "https://c.saavncdn.com/playlists/Sample_50x50.jpg"
+          },
+          {
+            "quality": "150x150",
+            "url": "https://c.saavncdn.com/playlists/Sample_150x150.jpg"
+          },
+          {
+            "quality": "500x500",
+            "url": "https://c.saavncdn.com/playlists/Sample_500x500.jpg"
+          }
+        ],
+        "url": "https://www.jiosaavn.com/featured/sample-playlist/AMoxtXyKHoU_",
+        "songCount": 3,
+        "language": "english",
+        "explicitContent": false
+      }
+    ]
+  }
+}

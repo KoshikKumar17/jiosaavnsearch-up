@@ -1,0 +1,17 @@
+# Render "blueprint". Push to GitHub, then on Render: New > Blueprint.
+services:
+  - type: web
+    name: jiosaavnsearch-up
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: BLOCKED_IPS
+        sync: false
+      - key: RATE_LIMIT
+        value: 20

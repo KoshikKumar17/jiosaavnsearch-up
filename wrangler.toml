@@ -1,0 +1,21 @@
+# Cloudflare Workers settings. Deploy with:  npx wrangler deploy
+name = "jiosaavnsearch-up"
+main = "worker.js"
+compatibility_date = "2024-09-28"
+keep_vars = true # keeps variables you set in the dashboard (like BLOCKED_IPS) when you redeploy
+
+# Lets worker.js import src/pages/docs.html as text.
+[[rules]]
+type = "Text"
+globs = ["**/*.html"]
+fallthrough = true
+
+[observability]
+enabled = true
+
+# Cloudflare's own rate limiter: 20 requests per minute per IP.
+# (Without it, the app falls back to a simple in-memory limit.)
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "1001"
+simple = { limit = 20, period = 60 }

@@ -1,0 +1,10 @@
+services:
+  app:
+    container_name: jiosaavnsearch-up
+    build: .
+    ports:
+      - 3000:3000
+    environment:
+      - BLOCKED_IPS=
+      - RATE_LIMIT=20
+    restart: unless-stopped

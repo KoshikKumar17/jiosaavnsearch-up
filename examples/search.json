@@ -1,0 +1,148 @@
+{
+  "success": true,
+  "data": {
+    "topQuery": {
+      "results": [
+        {
+          "id": "3IoDK8qI",
+          "title": "Sample Song",
+          "image": [
+            {
+              "quality": "50x50",
+              "url": "https://c.saavncdn.com/111/Sample-50x50.jpg"
+            },
+            {
+              "quality": "150x150",
+              "url": "https://c.saavncdn.com/111/Sample-150x150.jpg"
+            },
+            {
+              "quality": "500x500",
+              "url": "https://c.saavncdn.com/111/Sample-500x500.jpg"
+            }
+          ],
+          "album": "Sample Album",
+          "url": "https://www.jiosaavn.com/song/sample-song/3IoDK8qI",
+          "type": "song",
+          "language": "english",
+          "description": "Sample Artist",
+          "primaryArtists": "Sample Artist",
+          "singers": "Sample Artist"
+        }
+      ],
+      "position": 1
+    },
+    "songs": {
+      "results": [
+        {
+          "id": "3IoDK8qI",
+          "title": "Sample Song",
+          "image": [
+            {
+              "quality": "50x50",
+              "url": "https://c.saavncdn.com/111/Sample-50x50.jpg"
+            },
+            {
+              "quality": "150x150",
+              "url": "https://c.saavncdn.com/111/Sample-150x150.jpg"
+            },
+            {
+              "quality": "500x500",
+              "url": "https://c.saavncdn.com/111/Sample-500x500.jpg"
+            }
+          ],
+          "album": "Sample Album",
+          "url": "https://www.jiosaavn.com/song/sample-song/3IoDK8qI",
+          "type": "song",
+          "description": "Sample Album",
+          "primaryArtists": "Sample Artist",
+          "singers": "Sample Artist",
+          "language": "english"
+        }
+      ],
+      "position": 2
+    },
+    "albums": {
+      "results": [
+        {
+          "id": "23241654",
+          "title": "Sample Album",
+          "image": [
+            {
+              "quality": "50x50",
+              "url": "https://c.saavncdn.com/111/Sample-50x50.jpg"
+            },
+            {
+              "quality": "150x150",
+              "url": "https://c.saavncdn.com/111/Sample-150x150.jpg"
+            },
+            {
+              "quality": "500x500",
+              "url": "https://c.saavncdn.com/111/Sample-500x500.jpg"
+            }
+          ],
+          "artist": "Sample Artist",
+          "url": "https://www.jiosaavn.com/album/sample-album/XyZ98765432_",
+          "type": "album",
+          "description": "2020 - Sample Artist",
+          "year": "2020",
+          "songIds": "3IoDK8qI, 4IoDK8qI",
+          "language": "english"
+        }
+      ],
+      "position": 3
+    },
+    "artists": {
+      "results": [
+        {
+          "id": "456863",
+          "title": "Sample Artist",
+          "image": [
+            {
+              "quality": "50x50",
+              "url": "https://c.saavncdn.com/artists/Sample_Artist_50x50.jpg"
+            },
+            {
+              "quality": "150x150",
+              "url": "https://c.saavncdn.com/artists/Sample_Artist_150x150.jpg"
+            },
+            {
+              "quality": "500x500",
+              "url": "https://c.saavncdn.com/artists/Sample_Artist_500x500.jpg"
+            }
+          ],
+          "type": "artist",
+          "description": "Singer",
+          "position": 1
+        }
+      ],
+      "position": 4
+    },
+    "playlists": {
+      "results": [
+        {
+          "id": "82914609",
+          "title": "Sample Playlist",
+          "image": [
+            {
+              "quality": "50x50",
+              "url": "https://c.saavncdn.com/playlists/Sample_50x50.jpg"
+            },
+            {
+              "quality": "150x150",
+              "url": "https://c.saavncdn.com/playlists/Sample_150x150.jpg"
+            },
+            {
+              "quality": "500x500",
+              "url": "https://c.saavncdn.com/playlists/Sample_500x500.jpg"
+            }
+          ],
+          "url": "https://www.jiosaavn.com/featured/sample-playlist/AMoxtXyKHoU_",
+          "type": "playlist",
+          "language": "english",
+          "description": ""
+        }
+      ],
+      "position": 5
+    }
+  }
+}

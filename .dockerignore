@@ -1,0 +1,14 @@
+.git
+.github
+.vscode
+node_modules
+examples
+test
+public
+netlify
+api
+scripts
+*.md
+.env
+Dockerfile
+docker-compose.yaml
