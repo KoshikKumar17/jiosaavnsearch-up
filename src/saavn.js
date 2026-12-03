@@ -130,7 +130,12 @@ export async function callSaavn(method, params = {}, context = 'web6dot0') {
   let response
   try {
     response = await fetch(url, {
-      headers: { 'Content-Type': 'application/json', 'User-Agent': userAgent },
+      headers: { 
+        'Content-Type': 'application/json',
+        'User-Agent': userAgent,
+        'Origin': 'https://www.jiosaavn.com',
+        'Referer': 'https://www.jiosaavn.com/'
+      },
       signal: AbortSignal.timeout(15000)
     })
   } catch {
