@@ -197,4 +197,4 @@ If everything works locally but you get 502 or 504 errors once deployed, JioSaav
 
 ## License
 
-MIT, see the LICENSE file.
+MIT, see the [LICENSE](/LICENSE) file.
