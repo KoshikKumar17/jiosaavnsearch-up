@@ -2,7 +2,10 @@
 
 A small, unofficial API for JioSaavn. You give it a search or an id, it asks JioSaavn, tidies up the reply and hands you clean JSON. Song results come with download links in five bitrates (12 to 320 kbps).
 
-**Note: This is a lightweight fork/clone of [jiosaavn-api](https://github.com/sumitkolhe/jiosaavn-api) by [@sumitkolhe](https://github.com/sumitkolhe).**
+> **Note: This is a lightweight fork/clone of [jiosaavn-api](https://github.com/sumitkolhe/jiosaavn-api) by [@sumitkolhe](https://github.com/sumitkolhe).**
+
+> **Read [disclaimer](https://github.com/KoshikKumar17/jiosaavnsearch-up#disclaimer) before using this API.**
+
 
 This version has no framework, no build step and no packages to install. It is plain JavaScript and runs on Node 18 or newer, and on edge hosts like Cloudflare Workers.
 
@@ -138,7 +141,7 @@ All optional, set as environment variables on your host.
 | `PORT` | 3000 | Port for the Node server. Most hosts set it for you. |
 | `RATE_LIMIT` | 20 | Requests per visitor in any rolling `RATE_WINDOW`, on `/api`. `0` turns ALL the guards below off. A typo falls back to 20, never to "off". |
 | `RATE_WINDOW` | 60 | Window length in seconds. |
-| `BURST_LIMIT` / `BURST_WINDOW` | 10 / 1 | At most this many requests per this many seconds. `BURST_LIMIT=0` turns it off. |
+| `BURST_LIMIT` / `BURST_WINDOW` | 6 / 1 | At most this many requests per this many seconds. `BURST_LIMIT=0` turns it off. |
 | `MAX_CONCURRENT` | 6 | Requests of one visitor being served at the same moment. `0` = no cap. |
 | `ABUSE_STRIKES` | 15 | Refused requests (within 5 minutes) before a ban. `0` = never ban. |
 | `BAN_SECONDS` | 600 | First ban length. Each repeat ban doubles it, up to 24 hours. |
@@ -233,3 +236,19 @@ If everything works locally but you get 502 or 504 errors once deployed, JioSaav
 ## License
 
 MIT, see the [LICENSE](/LICENSE) file.
+
+## Disclaimer
+
+**Unofficial project. Not for piracy, use responsibly.** This project is not made, endorsed, sponsored by or connected to JioSaavn or any of their affiliates. "JioSaavn" and related names, logos and marks belong to their owners and are used only to describe what this software works with.
+
+**Content and copyright.** This API does not host, store or own any music, images, lyrics or other media. All content comes from JioSaavn's servers and belongs to JioSaavn and its content owners, labels and artists.
+
+**Your responsibility.** You are responsible for how you use this software and the data it returns. Follow JioSaavn's terms of service, copyright law and the laws of your country. Do not use it to pirate, resell or redistribute content, or to harm any service. Use it for learning and personal projects, and keep your request rate low.
+
+**No warranty.** The software is provided "as is", without warranty of any kind, under the MIT license. It depends on an undocumented third-party service that can change or block access at any time, so it may stop working without notice. The authors are not liable for any damage, loss, legal claim or service ban that results from using it.
+
+**Rate limits and blocking.** The public instance limits requests per IP and may block IPs that abuse it, without notice. There is no guarantee of availability or uptime.
+
+**Privacy.** The server reads your IP address only to apply the rate limit and the block list. It keeps that in memory and does not store it in a database. Your hosting provider (for example Cloudflare, Vercel or Render) may keep its own logs under its own policy.
+
+**Takedown.** If you are a rights holder and believe something here infringes your rights, either open an [issue](https://github.com/KoshikKumar17/jiosaavnsearch-up/issues) here or drop a message [here](https://koshik.pages.dev) and it will be reviewed promptly.
