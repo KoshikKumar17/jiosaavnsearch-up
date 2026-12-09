@@ -245,7 +245,7 @@ test('every method and every /api path counts; pages are never limited', async (
 })
 
 test('very long URLs are refused', async () => {
-  const { status } = await get('/api/search?query=' + 'a'.repeat(2500))
+  const { status } = await get('/api/search?query=' + 'a'.repeat(3500))
   assert.equal(status, 414)
 })
 
@@ -275,10 +275,21 @@ test('a bad RATE_LIMIT value does not switch the limit off', async () => {
   assert.equal(codes[24], 429)
 })
 
-test('cached responses are off by default (a CDN cache would skip the limiter)', async () => {
-  assert.equal((await get('/api/songs/abc')).response.headers.get('cache-control'), 'no-store')
-  const env = { RATE_LIMIT: '0', CACHE_TTL: '120' }
-  assert.match((await get('/api/songs/abc', { env })).response.headers.get('cache-control'), /s-maxage=120/)
+test('cache: 300 seconds by default, CACHE_TTL=0 turns it off, errors are never cached', async () => {
+  const cache = async (env, path = '/api/songs/abc') => (await get(path, { env })).response.headers.get('cache-control')
+  assert.equal(await cache({ RATE_LIMIT: '0' }), 'public, s-maxage=300, stale-while-revalidate')
+  assert.equal(await cache({ RATE_LIMIT: '0', CACHE_TTL: '120' }), 'public, s-maxage=120, stale-while-revalidate')
+  assert.equal(await cache({ RATE_LIMIT: '0', CACHE_TTL: '0' }), 'no-store')
+  assert.equal(await cache({ RATE_LIMIT: '0' }, '/api/songs'), 'no-store') // a 400 must not be cached
+})
+
+test('a blocked IP gets a JSON 403, like every other error', async () => {
+  const env = { ...behindProxy, BLOCKED_IPS: '203.0.113.5', RATE_LIMIT: '0' }
+  const { status, body, response } = await get('/api/search?query=x', { env, headers: { 'x-forwarded-for': '203.0.113.5' } })
+  assert.equal(status, 403)
+  assert.equal(body.success, false)
+  assert.match(body.message, /IP Blocked/)
+  assert.equal(response.headers.get('cache-control'), 'no-store')
 })
 
 test('/api/ip shows the counter in use', async () => {
