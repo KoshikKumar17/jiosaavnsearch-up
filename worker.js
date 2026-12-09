@@ -8,5 +8,6 @@ import docsHtml from './src/pages/docs.html' // wrangler bundles .html files as 
 setDocsHtml(docsHtml)
 
 export default {
-  fetch: (request, env) => handle(request, env)
+  // CF-Connecting-IP is set by Cloudflare itself, so it can be trusted here.
+  fetch: (request, env) => handle(request, env, { trust: 'cloudflare' })
 }

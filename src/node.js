@@ -2,7 +2,8 @@
 // use our handle() function. It turns a Node request into a web Request and
 // writes the web Response back.
 
-export function toNodeHandler(handle) {
+// options.trust: which proxy header to believe (see src/ip.js). Plain servers leave it out and use TRUST_PROXY.
+export function toNodeHandler(handle, options = {}) {
   return async (req, res) => {
     try {
       const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`)
@@ -12,12 +13,10 @@ export function toNodeHandler(handle) {
         if (value !== undefined) headers.set(name, Array.isArray(value) ? value.join(', ') : value)
       }
 
-      // If no proxy told us the visitor's IP, use the connection's own address.
-      if (!headers.has('x-forwarded-for') && !headers.has('x-real-ip') && req.socket?.remoteAddress) {
-        headers.set('x-real-ip', req.socket.remoteAddress.replace(/^::ffff:/, ''))
-      }
-
-      const response = await handle(new Request(url, { method: req.method, headers }), process.env)
+      const response = await handle(new Request(url, { method: req.method, headers }), process.env, {
+        socketIp: req.socket?.remoteAddress, // the real connection address; headers are NOT used unless trusted
+        trust: options.trust
+      })
 
       res.writeHead(response.status, Object.fromEntries(response.headers))
       res.end(req.method === 'HEAD' ? undefined : Buffer.from(await response.arrayBuffer()))

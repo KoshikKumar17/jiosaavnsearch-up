@@ -13,9 +13,8 @@ fallthrough = true
 [observability]
 enabled = true
 
-# Cloudflare's own rate limiter: 20 requests per minute per IP.
-# (Without it, the app falls back to a simple in-memory limit.)
-[[ratelimits]]
-name = "RATE_LIMITER"
-namespace_id = "1001"
-simple = { limit = 20, period = 60 }
+# Rate limit for /api (kept in memory, no database). Change the numbers here:
+# RATE_LIMIT requests in any rolling RATE_WINDOW seconds, per visitor.
+[vars]
+RATE_LIMIT = "20"
+RATE_WINDOW = "60"

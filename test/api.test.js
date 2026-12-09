@@ -201,35 +201,90 @@ test('CORS headers, preflight and ?pretty', async () => {
   assert.match(raw, /\n {2}"success"/)
 })
 
-test('BLOCKED_IPS blocks exact IPs and prefixes', async () => {
-  const env = { BLOCKED_IPS: '203.0.113.5, 198.51.100., 2a01:4f8:212:9d3:', RATE_LIMIT: '0' }
-  const blocked = (ip) => get('/api/search?query=x', { env, headers: { 'x-forwarded-for': ip } })
+// helper: pretend we sit behind one proxy that adds the visitor's IP at the END of X-Forwarded-For
+const behindProxy = { TRUST_PROXY: '1' }
+
+test('BLOCKED_IPS blocks exact IPs and prefixes on /api (pages stay open)', async () => {
+  const env = { ...behindProxy, BLOCKED_IPS: '203.0.113.5, 198.51.100., 2a01:4f8:212:9d3:, 2001:db8::7', RATE_LIMIT: '0' }
+  const blocked = (ip, path = '/api/search?query=x') => get(path, { env, headers: { 'x-forwarded-for': ip } })
   assert.equal((await blocked('203.0.113.5')).status, 403)
+  assert.equal((await blocked('::ffff:203.0.113.5')).status, 403) // IPv4 written as IPv6
   assert.equal((await blocked('198.51.100.77')).status, 403)
   assert.equal((await blocked('2a01:4f8:212:9d3:1:2:3:4')).status, 403)
+  assert.equal((await blocked('2001:0DB8:0:0:0:0:0:7')).status, 403) // same address, written differently
   assert.equal((await blocked('203.0.113.6')).status, 200)
-  // web pages are never blocked
-  assert.equal((await get('/', { env, headers: { 'x-forwarded-for': '203.0.113.5' } })).status, 200)
+  assert.equal((await blocked('203.0.113.5', '/')).status, 200) // static pages are not guarded
 })
 
-test('rate limit answers 429 after the limit', async () => {
-  const env = { RATE_LIMIT: '3' }
-  const headers = { 'cf-connecting-ip': '192.0.2.9' }
+test('rate limit answers 429 after the limit, and only for that visitor', async () => {
+  const env = { ...behindProxy, RATE_LIMIT: '3' }
+  const headers = { 'x-forwarded-for': '192.0.2.9' }
   for (let i = 0; i < 3; i++) assert.equal((await get('/api/songs/abc', { env, headers })).status, 200)
   const { status, body, response } = await get('/api/songs/abc', { env, headers })
   assert.equal(status, 429)
   assert.equal(body.success, false)
   assert.equal(response.headers.get('retry-after'), '60')
-  // another visitor is not affected
-  assert.equal((await get('/api/songs/abc', { env, headers: { 'cf-connecting-ip': '192.0.2.10' } })).status, 200)
+  assert.equal(response.headers.get('x-ratelimit-remaining'), '0')
+  assert.equal((await get('/api/songs/abc', { env, headers: { 'x-forwarded-for': '192.0.2.10' } })).status, 200)
 })
 
-test('Cloudflare rate limit binding is used when present', async () => {
-  let seen
-  const env = { RATE_LIMITER: { limit: async ({ key }) => ((seen = key), { success: false }) } }
-  const { status } = await get('/api/songs/abc', { env, headers: { 'cf-connecting-ip': '2001:db8:1:2:3:4:5:6' } })
-  assert.equal(status, 429)
-  assert.equal(seen, '2001:db8:1:2') // IPv6 grouped by /64
+test('every method and every /api path counts; pages are never limited', async () => {
+  const env = { ...behindProxy, RATE_LIMIT: '4' }
+  const headers = { 'x-forwarded-for': '192.0.2.40' }
+  const send = (path, method = 'GET') => handle(new Request('http://localhost' + path, { method, headers }), env)
+  assert.equal((await send('/api/nope')).status, 404) // unknown API path
+  assert.equal((await send('/api/songs/abc', 'POST')).status, 404) // wrong method
+  assert.equal((await send('/api/songs/abc', 'OPTIONS')).status, 204) // preflight
+  assert.equal((await send('/api/songs/abc')).status, 200)
+  assert.equal((await send('/api/songs/abc')).status, 429) // 5th request in the window
+  assert.equal((await send('/api/songs/abc', 'DELETE')).status, 429)
+  // while blocked on /api, everything else still works
+  assert.equal((await send('/docs')).status, 200)
+  assert.equal((await send('/')).status, 200)
+  assert.equal((await send('/favicon.ico')).status, 404) // not 429
+})
+
+test('very long URLs are refused', async () => {
+  const { status } = await get('/api/search?query=' + 'a'.repeat(2500))
+  assert.equal(status, 414)
+})
+
+test('faking IP headers does not give a new counter', async () => {
+  const env = { RATE_LIMIT: '2' } // no TRUST_PROXY: headers are ignored, the connection address is used
+  const send = (headers) => handle(new Request('http://localhost/api/songs/abc', { headers }), env, { socketIp: '192.0.2.50' })
+  assert.equal((await send({ 'x-forwarded-for': '1.1.1.1' })).status, 200)
+  assert.equal((await send({ 'x-real-ip': '2.2.2.2', 'cf-connecting-ip': '3.3.3.3' })).status, 200)
+  assert.equal((await send({ 'x-forwarded-for': '4.4.4.4', 'x-nf-client-connection-ip': '5.5.5.5' })).status, 429)
+})
+
+test('with TRUST_PROXY=1 the left side of X-Forwarded-For (written by the visitor) is ignored', async () => {
+  const env = { TRUST_PROXY: '1', RATE_LIMIT: '2' }
+  const send = (n) =>
+    handle(new Request('http://localhost/api/songs/abc', { headers: { 'x-forwarded-for': `${n}.9.9.9, 192.0.2.60` } }), env)
+  assert.equal((await send(1)).status, 200)
+  assert.equal((await send(2)).status, 200)
+  assert.equal((await send(3)).status, 429) // different fake left entries, same real visitor
+})
+
+test('a bad RATE_LIMIT value does not switch the limit off', async () => {
+  const env = { ...behindProxy, RATE_LIMIT: 'abc', BURST_LIMIT: '0' } // RATE_LIMIT falls back to 20
+  const headers = { 'x-forwarded-for': '192.0.2.70' }
+  const codes = []
+  for (let i = 0; i < 25; i++) codes.push((await get('/api/songs/abc', { env, headers })).status)
+  assert.equal(codes.filter((c) => c === 200).length, 20)
+  assert.equal(codes[24], 429)
+})
+
+test('cached responses are off by default (a CDN cache would skip the limiter)', async () => {
+  assert.equal((await get('/api/songs/abc')).response.headers.get('cache-control'), 'no-store')
+  const env = { RATE_LIMIT: '0', CACHE_TTL: '120' }
+  assert.match((await get('/api/songs/abc', { env })).response.headers.get('cache-control'), /s-maxage=120/)
+})
+
+test('/api/ip shows the counter in use', async () => {
+  const { body } = await get('/api/ip', { env: { RATE_LIMIT: '0', TRUST_PROXY: '1' }, headers: { 'x-forwarded-for': '2001:DB8:1:2:3:4:5:6' } })
+  assert.equal(body.data.ip, '2001:db8:1:2:3:4:5:6')
+  assert.equal(body.data.counter, '2001:db8:1:0:0:0:0:0/56')
 })
 
 test('JioSaavn problems become clean errors', async () => {

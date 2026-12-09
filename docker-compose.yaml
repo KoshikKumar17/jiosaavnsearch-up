@@ -7,4 +7,7 @@ services:
     environment:
       - BLOCKED_IPS=
       - RATE_LIMIT=20
+      - RATE_WINDOW=60
+      # none = exposed directly. Behind Caddy/nginx on the same machine use 1.
+      - TRUST_PROXY=none
     restart: unless-stopped

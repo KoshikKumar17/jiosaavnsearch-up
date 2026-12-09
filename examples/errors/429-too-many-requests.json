@@ -1,4 +1,4 @@
 {
   "success": false,
-  "message": "Too many requests. Try again in a minute."
+  "message": "Too many requests. Try again in 42 seconds."
 }

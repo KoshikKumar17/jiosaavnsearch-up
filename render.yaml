@@ -15,3 +15,8 @@ services:
         sync: false
       - key: RATE_LIMIT
         value: 20
+      - key: RATE_WINDOW
+        value: 60
+      # Render puts a proxy in front of the app. Set to 1, then open /api/ip to check it shows YOUR IP.
+      - key: TRUST_PROXY
+        sync: false

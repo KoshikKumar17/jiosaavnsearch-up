@@ -8,6 +8,18 @@ import { toNodeHandler } from './src/node.js'
 
 const port = process.env.PORT || 3000
 
-createServer(toNodeHandler(handle)).listen(port, () => {
+// Tight limits so slow or oversized connections cannot tie up the server
+// (Node's defaults wait for minutes).
+const server = createServer(
+  {
+    maxHeaderSize: 8192, // bytes of headers
+    headersTimeout: 10_000, // ms to send all headers
+    requestTimeout: 15_000, // ms to send the whole request
+    keepAliveTimeout: 5_000
+  },
+  toNodeHandler(handle)
+)
+
+server.listen(port, () => {
   console.log(`jiosaavnsearch-up is running on http://localhost:${port}`)
 })

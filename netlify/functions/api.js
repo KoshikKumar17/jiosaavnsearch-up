@@ -3,6 +3,8 @@
 import '../../src/docs-node.js'
 import { handle } from '../../src/app.js'
 
-export default (request) => handle(request, process.env)
+// Netlify tells us the visitor's IP in context.ip.
+export default (request, context) =>
+  handle(request, process.env, { ip: context?.ip, trust: 'netlify' })
 
 export const config = { path: '/*' }

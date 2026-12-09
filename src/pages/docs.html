@@ -264,7 +264,7 @@ const introHTML=`
 <tr><td class="n c2">200</td><td>Request succeeded.</td></tr>
 <tr><td class="n c4">400</td><td>Query parameters are missing or invalid (for example neither <code>id</code> nor <code>link</code> was given).</td></tr>
 <tr><td class="n c4">404</td><td>The requested song, album, artist or playlist was not found.</td></tr>
-<tr><td class="n c4">429</td><td>Too many requests from one IP. Wait a minute and try again.</td></tr>
+<tr><td class="n c4">429</td><td>Too many requests from one IP. Wait for the number of seconds in the Retry-After header.</td></tr>
 </tbody></table>
 <h2 id="media">Images and audio links</h2>
 <p>Images and download links come back as arrays of <code>{ quality, url }</code> objects, so you can pick the resolution or bitrate you need (for example images such as <code>150x150</code>, <code>500x500</code> and audio such as <code>96kbps</code>, <code>160kbps</code>, <code>320kbps</code>).</p>
