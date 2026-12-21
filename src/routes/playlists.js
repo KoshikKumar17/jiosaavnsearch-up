@@ -12,11 +12,11 @@ export const playlistRoutes = [
       if (!token && !query.id) throw new HttpError(400, 'Either playlist ID or link is required')
 
       const page = numberParam(query, 'page', 0)
-      const limit = numberParam(query, 'limit', 10)
+      const limit = numberParam(query, 'limit', 0)
 
       const { data } = token
-        ? await callSaavn('webapi.get', { token, n: limit, p: page, type: 'playlist' })
-        : await callSaavn('playlist.getDetails', { listid: query.id, n: limit, p: page })
+        ? await callSaavn('webapi.get', { token, n: limit || 1000, p: page, type: 'playlist' })
+        : await callSaavn('playlist.getDetails', { listid: query.id, n: limit || 1000, p: page })
 
       if (!data?.id) throw new HttpError(404, 'playlist not found')
 
@@ -24,7 +24,7 @@ export const playlistRoutes = [
       return {
         ...playlist,
         songCount: playlist.songCount || playlist.songs?.length || null,
-        songs: playlist.songs?.slice(0, limit) || []
+        songs: (limit ? playlist.songs?.slice(0, limit) : playlist.songs) || []
       }
     }
   }
