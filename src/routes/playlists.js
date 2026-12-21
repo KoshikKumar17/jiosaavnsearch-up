@@ -23,7 +23,7 @@ export const playlistRoutes = [
       const playlist = formatPlaylist(data)
       return {
         ...playlist,
-        songCount: playlist.songs?.length || null,
+        songCount: playlist.songCount || playlist.songs?.length || null,
         songs: playlist.songs?.slice(0, limit) || []
       }
     }
