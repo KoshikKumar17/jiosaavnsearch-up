@@ -67,13 +67,16 @@ Change the rate limit in the `[vars]` block of `wrangler.toml` (`RATE_LIMIT`, `R
 
 ### Vercel
 
-Import the repo on vercel.com. Framework preset "Other", no build command, no output directory. Or from the terminal:
+1. Import the repo on vercel.com. No build command or output directory is needed. Vercel runs the root `server.js` as the app.
+2. Add the environment variable `TRUST_PROXY` = `vercel`, so the rate limit sees each visitor's own IP.
+
+Or from the terminal:
 
 ```bash
 npx vercel --prod
 ```
 
-`vercel.json` sends every URL to `api/index.js` and picks the Mumbai region. If your plan does not allow choosing a region, remove the `regions` line.
+`vercel.json` only picks the Mumbai region (`bom1`). If your plan does not allow choosing a region, remove the `regions` line. There is no `api/` folder and no rewrite.
 
 ### Netlify
 
@@ -147,7 +150,7 @@ All optional, set as environment variables on your host.
 | `BAN_SECONDS` | 600 | First ban length. Each repeat ban doubles it, up to 24 hours. |
 | `RATE_LIMIT_GLOBAL` | 0 (off) | Extra cap for all visitors together. The only defence against someone rotating through many IPs. |
 | `MAX_URL_LENGTH` | 3000 | Longer URLs get a 414. |
-| `TRUST_PROXY` | none | How to find the real IP: `none`, a number of proxies (`1`), `cloudflare` or `fly`. |
+| `TRUST_PROXY` | none | How to find the real IP: `none`, a number of proxies (`1`), `cloudflare`, `fly` or `vercel`. |
 | `IPV6_PREFIX` | 56 | IPv6 visitors are counted per block of this many bits. |
 | `CACHE_TTL` | 300 | Seconds a CDN may cache answers. Keep 0: cached answers never reach the limiter. |
 | `BLOCKED_IPS` | empty | Comma separated IPs to block on `/api`. A plain IP blocks that address. A prefix ending in `.` (IPv4) or `:` (IPv6) blocks the whole range, for example `198.51.100.` or `2a01:4f8:212:9d3:` |
@@ -180,9 +183,8 @@ Faking the IP does not work: `X-Forwarded-For`, `X-Real-IP` and friends are igno
 ## How the code is laid out
 
 ```
-server.js              starts a Node server (VPS, Docker, Render, Railway, Koyeb)
+server.js              starts a Node server (VPS, Docker, Vercel, Render, Railway, Koyeb)
 worker.js              entry for Cloudflare Workers
-api/index.js           entry for Vercel
 netlify/functions/     entry for Netlify
 
 src/
