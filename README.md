@@ -46,7 +46,8 @@ Everything is a GET request and everything comes back as JSON.
 
 Paging and sorting options, where they apply:
 
-- `page` starts at 0, `limit` defaults to 10 (search, playlists, suggestions).
+- `page` starts at 0, `limit` defaults to 10 (search, suggestions).
+- For playlist maximum is 1000, but you can always set a number of result by using `?limit=` at last
 - Artists take `page`, `songCount`, `albumCount`, `sortBy` (`popularity`, `latest`, `alphabetical`) and `sortOrder` (`asc`, `desc`).
 - Add `?pretty` to any URL to get indented JSON.
 
